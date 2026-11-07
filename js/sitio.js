@@ -241,7 +241,7 @@
     function filtrarR(id, dir) {
       var v = 0;
       filtrosR.forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-filtro") === id ? "true" : "false"); });
-      relojes.forEach(function (r) { var ok = id === "todos" || r.getAttribute("data-categoria") === id; r.hidden = !ok; if (ok) v++; });
+      relojes.forEach(function (r) { var ok = id === "todos" || (" " + r.getAttribute("data-categoria") + " ").indexOf(" " + id + " ") >= 0; r.hidden = !ok; if (ok) v++; });
       if (conteoR) conteoR.textContent = v === 1 ? T.modelos1 : fmt(T.modelosN, { n: v });
       if (dir && history.replaceState) history.replaceState(null, "", id === "todos" ? location.pathname : "#" + id);
     }
@@ -251,7 +251,12 @@
       var ok = filtrosR.some(function (b) { return b.getAttribute("data-filtro") === id; });
       filtrarR(ok ? id : "todos", false);
     }
-    desdeHash(); window.addEventListener("hashchange", desdeHash);
+    desdeHash();
+    window.addEventListener("hashchange", function () {
+      desdeHash();
+      var id = location.hash.replace("#", ""), destino = id && (filtrosR.some(function (b) { return b.getAttribute("data-filtro") === id; }) ? $("#modelos") : document.getElementById(id));
+      if (destino) destino.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
 
     relojes.forEach(function (r) {
       var muestras = $$(".muestra", r), foto = $(".reloj-foto img", r), exist = $(".existencias", r);
